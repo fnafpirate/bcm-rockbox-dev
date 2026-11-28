@@ -102,10 +102,16 @@ last, under a temporary name, so an unplugged cable cannot leave half of it).
 
 1.17 (bcm overlay v146): macOS is no longer supported (Windows and Linux).  Public releases are numbered v1, v2, ...;
 a build that did not come from a release says "dev" and is always offered the newest release.
+
+1.18 (bcm overlay v148): the Rockbox theme site now puts a browser check ("Making sure you're not a bot!") in front of
+its theme list, so the list cannot be downloaded by a program any more (1.14-1.17 stopped with "File contains no
+section headers").  The tool now says so in plain words.  "Get themes in browser..." opens the iPod Video theme page
+and watches the Downloads folder: each theme .zip that finishes downloading is offered for the iPod at once (15
+minutes after the last one).  "Install from .zip..." takes one by hand.  It does not try to get round the check.
 """
 import base64, datetime, hashlib, io, json, os, queue, re, shutil, struct, sys, threading, time, zipfile, zlib
 
-VERSION = '1.17'
+VERSION = '1.18'
 BCM_VERSION = 'dev'                       # the public release this copy came with (release builds stamp it)
 ALIGN = 4 << 20            # partition start and cluster heap: 4 MiB aligned (flash friendly)
 
@@ -2634,6 +2640,7 @@ def clock_helper_uninstall():
 
 THEMES_URL = ('https://themes.rockbox.org/rbutilqt.php?target=ipodvideo&release=&revision=&rbutilver=1.5.1',
               'http://themes.rockbox.org/rbutilqt.php?target=ipodvideo&release=&revision=&rbutilver=1.5.1')
+THEMES_PAGE = 'https://themes.rockbox.org/index.php?target=ipodvideo'   # 1.18: the theme site in a browser
 FONTS_URL = ('https://download.rockbox.org/daily/fonts/rockbox-fonts.zip',
              'https://download.rockbox.org/release/4.0/rockbox-fonts-4.0.zip',
              'http://download.rockbox.org/daily/fonts/rockbox-fonts.zip')
@@ -2641,23 +2648,82 @@ SETTINGS_FILES = ('config.cfg', 'bcm_test.cfg', 'battery_levels.cfg', 'usb_tune.
                   'fmpresets.fmr', 'playlist_control', 'most-recent.bmark')
 SETTINGS_DIRS = ('themes', 'wps', 'sbs', 'fonts', 'backdrops', 'icons', 'playlists')
 
+class BrowserCheck(RuntimeError):
+    """1.18: the site answered with an "are you a person?" page (a bot filter such as Anubis) instead of the file"""
+
+def is_browser_check(data):
+    head = data[:4096].lstrip().lower()
+    return head.startswith(b'<') and (b'not a bot' in head or b'/.within.website/' in head or b'anubis' in head)
+
 def http_get(urls, log=print, timeout=30):
     import urllib.request
     last = None
     for u in (urls if isinstance(urls, (list, tuple)) else (urls,)):
         try:
-            req = urllib.request.Request(u, headers={'User-Agent': 'iPod-exFAT-Setup/%s' % VERSION})
+            req = urllib.request.Request(u, headers={'User-Agent': 'iPod-exFAT-Setup/%s (+https://github.com/%s)'
+                                                     % (VERSION, RELEASE_REPO)})
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return r.read()
+                data = r.read()
+            if is_browser_check(data):
+                last = BrowserCheck('%s shows a browser check ("are you a person?") instead of the file'
+                                    % u.split('/')[2])
+                log('  %s: a browser check page, not the file' % u)
+                continue
+            return data
         except Exception as ex:
             last = ex
             log('  %s: %s' % (u, ex))
+    if isinstance(last, BrowserCheck):
+        raise last
     raise RuntimeError('could not download (%s)' % last)
 
 # ---- 1.16: own folder, built-in files, GitHub releases ----------------------------------------------------------------
 RELEASE_REPO = 'fnafpirate/rockbox-with-video'   # where the releases are; a release build stamps its own repo here
                                                # (settings.json "repo" overrides it)
 _DATA = None
+
+def downloads_dir():
+    """1.18: the user's Downloads folder (Windows: the real one, also when it was moved; Linux: also under sudo)"""
+    if os.name == 'nt':
+        try:
+            import ctypes, uuid
+            from ctypes import wintypes
+            fid = uuid.UUID('{374DE290-123F-4565-9164-39C4925E467B}')        # FOLDERID_Downloads
+            guid = (ctypes.c_byte * 16).from_buffer_copy(fid.bytes_le)
+            p = ctypes.c_wchar_p()
+            if ctypes.windll.shell32.SHGetKnownFolderPath(ctypes.byref(guid), 0, None, ctypes.byref(p)) == 0:
+                d = p.value
+                ctypes.windll.ole32.CoTaskMemFree(p)
+                if d and os.path.isdir(d):
+                    return d
+        except Exception:
+            pass
+    d = os.path.join(_real_home(), 'Downloads')
+    return d if os.path.isdir(d) else _real_home()
+
+def new_zips(folder, since, sizes):
+    """1.18: .zip files in folder that appeared / changed after `since` and whose size stayed the same since the last
+    look (a browser still writing one keeps it as .crdownload / .part / .tmp, or it is still growing)"""
+    out = []
+    try:
+        names = os.listdir(folder)
+    except OSError:
+        return out
+    for n in names:
+        if not n.lower().endswith('.zip'):
+            continue
+        f = os.path.join(folder, n)
+        try:
+            stt = os.stat(f)
+        except OSError:
+            continue
+        if stt.st_mtime < since or stt.st_size == 0:
+            continue
+        prev = sizes.get(f)
+        sizes[f] = stt.st_size
+        if prev == stt.st_size:
+            out.append(f)
+    return out
 
 def _real_home():
     """the user's home, also under sudo (the files must not belong to root only)"""
@@ -2914,7 +2980,10 @@ def theme_list(log=print):
     raw = http_get(THEMES_URL, log).decode('utf-8', 'replace')
     cp = configparser.ConfigParser(interpolation=None, strict=False)
     cp.optionxform = str
-    cp.read_string(raw)
+    try:
+        cp.read_string(raw)
+    except configparser.Error:
+        raise RuntimeError('the theme site sent something that is not a theme list (%r ...)' % raw[:60])
     if cp.has_section('error') and cp.get('error', 'code', fallback='0').strip() not in ('0', ''):
         raise RuntimeError(cp.get('error', 'description', fallback='the theme site refused the list').strip('"'))
     out = []
@@ -3024,6 +3093,17 @@ def extras_window(parent, TITLE):
                     show()
                 elif k == 'done':
                     st['busy'] = False
+                elif k == 'blocked':
+                    if messagebox.askyesno(TITLE, 'The Rockbox site now checks in a web browser that a person is '
+                                           'using it, so this program cannot download from it.\n\nOpen the theme '
+                                           'site in your browser now?  Every theme .zip you download there is offered '
+                                           'for the iPod as soon as it has downloaded.', parent=w):
+                        open_site()
+                elif k == 'fontsite':
+                    if messagebox.askyesno(TITLE, 'download.rockbox.org also checks in a web browser that a person '
+                                           'is using it.\n\nOpen the font pack download in your browser now?  It '
+                                           'is installed as soon as it has downloaded.', parent=w):
+                        open_site(FONTS_URL[0])
         except queue.Empty:
             pass
         if w.winfo_exists():
@@ -3075,9 +3155,17 @@ def extras_window(parent, TITLE):
             messagebox.showerror(TITLE, 'Choose the iPod (a drive with a .rockbox folder; Rockbox in USB mode).', parent=w)
             return None
         return r
+    def site_blocked(what):
+        log('The Rockbox theme site now asks "are you a person?" before it sends %s, so this program cannot '
+            'download it.  Press "Get themes in browser...": the theme page opens, and every theme .zip you download '
+            'there is offered for the iPod as soon as it is downloaded.' % what)
+        q.put(('blocked', None))
     def load_list():
         log('downloading the theme list for the iPod Video ...')
-        th = theme_list(log)
+        try:
+            th = theme_list(log)
+        except BrowserCheck:
+            site_blocked('its theme list'); return
         log('%d themes (%d marked as working with current Rockbox)' % (len(th), sum(1 for t in th if t['current'])))
         q.put(('themes', th))
     def install_theme():
@@ -3086,7 +3174,11 @@ def extras_window(parent, TITLE):
             return
         def run():
             log('downloading %s ...' % t['name'])
-            n = safe_extract(http_get(t['archive'], log, 120), r, log)
+            try:
+                data = http_get(t['archive'], log, 120)
+            except BrowserCheck:
+                site_blocked('a theme'); return
+            n = safe_extract(data, r, log)
             log('%s: %d files installed.  On the iPod: Settings > Theme Settings > Browse Theme Files.' % (t['name'], n))
         bg(run)
     def install_fonts():
@@ -3095,8 +3187,77 @@ def extras_window(parent, TITLE):
             return
         def run():
             log('downloading the Rockbox font pack ...')
-            n = safe_extract(http_get(FONTS_URL, log, 300), r, log)
+            try:
+                data = http_get(FONTS_URL, log, 300)
+            except BrowserCheck:
+                log('download.rockbox.org asks "are you a person?" before it sends the font pack.  Download '
+                    'rockbox-fonts.zip in your browser (%s), then press "Install from .zip...".' % FONTS_URL[0])
+                q.put(('fontsite', None))
+                return
+            n = safe_extract(data, r, log)
             log('fonts: %d files installed in /.rockbox/fonts' % n)
+        bg(run)
+    def open_site(url=None):
+        """1.18: the theme page in the browser, then the Downloads folder is watched (15 minutes after the last zip):
+        each theme .zip that finishes downloading is offered for the iPod at once"""
+        import webbrowser
+        if not need_root():
+            return
+        webbrowser.open(url or THEMES_PAGE)
+        d = downloads_dir()
+        new = not st.get('watch')
+        st['watch'] = dict(dir=d, since=time.time() - 2, sizes={}, done=set(), until=time.time() + 15 * 60)
+        log('opened %s in your browser.  Each .zip you download there that arrives in %s is offered for the iPod '
+            '(watching for 15 minutes; "Install from .zip..." works too).' % ('the iPod Video theme page' if not url
+                                                                            else 'the download', d))
+        if new:
+            w.after(1000, watch)
+    def watch():
+        wt = st.get('watch')
+        if not wt or not w.winfo_exists():
+            return
+        if time.time() > wt['until']:
+            st['watch'] = None
+            log('stopped watching %s (press "Get themes in browser..." again for more).' % wt['dir'])
+            return
+        if not st['busy'] and not wt.get('asking'):
+            for f in new_zips(wt['dir'], wt['since'], wt['sizes']):
+                if f in wt['done']:
+                    continue
+                wt['done'].add(f)
+                wt['asking'] = True
+                ok = messagebox.askyesno(TITLE, 'Downloaded: %s\n\nInstall it on the iPod?' % os.path.basename(f),
+                                         parent=w)
+                wt['asking'] = False
+                if ok:
+                    wt['until'] = time.time() + 15 * 60
+                    install_zip(f)
+                break
+        w.after(1000, watch)
+    def install_zip(f=None):
+        r = need_root()
+        if not r:
+            return
+        if not f:
+            f = filedialog.askopenfilename(parent=w, title='A Rockbox theme or font pack (.zip)',
+                                           initialdir=downloads_dir(), filetypes=[('zip', '*.zip')])
+        if not f:
+            return
+        def run():
+            import zipfile
+            try:
+                with open(f, 'rb') as a:
+                    data = a.read()
+                n = safe_extract(data, r, log)
+            except zipfile.BadZipFile:
+                log('ERROR: %s is not a .zip file (if it came from the theme site, the browser may have saved the '
+                    'check page instead -- download it again).' % os.path.basename(f)); return
+            if n:
+                log('%s: %d files installed.  On the iPod: Settings > Theme Settings > Browse Theme Files.'
+                    % (os.path.basename(f), n))
+            else:
+                log('%s: nothing installed -- a Rockbox theme / font zip has everything inside a .rockbox folder.'
+                    % os.path.basename(f))
         bg(run)
     def backup():
         r = need_root()
@@ -3133,6 +3294,8 @@ def extras_window(parent, TITLE):
     ttk.Button(btns, text='Load theme list', command=lambda: bg(load_list)).pack(side='left')
     ttk.Button(btns, text='Install theme', command=install_theme).pack(side='left', padx=6)
     ttk.Button(btns, text='Install font pack', command=install_fonts).pack(side='left')
+    ttk.Button(btns, text='Get themes in browser...', command=open_site).pack(side='left', padx=(6, 0))
+    ttk.Button(btns, text='Install from .zip...', command=install_zip).pack(side='left', padx=6)
     ttk.Button(btns, text='TV animation (GIF)...', command=tv_gif).pack(side='left', padx=6)
     ttk.Button(btns, text='Restore settings...', command=restore).pack(side='right')
     ttk.Button(btns, text='Back up settings...', command=backup).pack(side='right', padx=6)

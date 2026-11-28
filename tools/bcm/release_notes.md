@@ -1,17 +1,15 @@
-## bcm-rockbox v1
+## bcm-rockbox v2
 
-The first public release.  Rockbox for the iPod Video (5G / 5.5G) that plays video on the iPod's own video chip,
-sends video to a TV, and runs on exFAT drives of any size.
+A fix for **iPod exFAT Setup** (now 1.18).  Rockbox on the iPod is unchanged from v1.
 
-**What's in it**
-* Hardware H.264 video (.mp4 / .m4v) up to 640x480, including Main / High profile (CABAC) files, with
-  seeking, subtitles (.srt / .vtt / .ass next to the video), sleep and continue-where-you-left-off.
-* TV out (composite, NTSC / PAL), the picture moved between the TV and the iPod while it plays, a TV screensaver.
-* exFAT support for big iFlash / SD / CF cards, and **iPod exFAT Setup**: formats and sets up the iPod in one step,
-  fetches Apple's firmware file for the video chip for you, and updates Rockbox later without formatting.
-* A steadier battery reading that can learn your battery (Learn Battery), dock and remote control of videos, and
-  more -- see the [feature list](../../blob/HEAD/GUIDE.md#features-what-stock-rockbox-doesnt-do) and the
-  [User Guide](../../blob/HEAD/GUIDE.md).
+* **Themes:** the Rockbox theme site now asks a web browser "are you a person?" before it sends anything, so the
+  tool's theme list stopped with *"File contains no section headers"*.  Extras now has **Get themes in browser...**:
+  it opens the iPod Video theme page, and each theme `.zip` you download there is offered for the iPod as soon as it
+  has downloaded.  **Install from .zip...** installs one you already have.  See the
+  [User Guide](../../blob/HEAD/GUIDE.md#10-updating).
+* Everything else is as in v1: see the [feature list](../../blob/HEAD/GUIDE.md#features-what-stock-rockbox-doesnt-do).
+
+If you already have iPod exFAT Setup, it offers this update by itself the next time you open it.
 
 **Which file do I need?**  Windows 10 / 11: `iPod-exFAT-Setup-win64.exe` -- Windows 7 / 8: `iPod-exFAT-Setup-win32.exe`
 -- Linux: `ipod_exfat_setup.py` (Python 3.8+, run with sudo).  Mac is not supported.

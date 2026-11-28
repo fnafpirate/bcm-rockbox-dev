@@ -73,7 +73,8 @@ works as in normal Rockbox.
 
 **PC tools** (Windows; Linux runs the `.py`)
 * **iPod exFAT Setup**: formats and installs in one step, moves everything to a bigger card, updates Rockbox without
-  formatting, fetches Apple's video files, and installs themes, fonts and settings backups (Extras).
+  formatting, fetches Apple's video files, and installs themes and fonts (from a .zip you download) and
+  settings backups (Extras).
 * **iPod Defrag**: rejoins split files and repairs the "needs checking" mark.
 
 ---
@@ -265,6 +266,13 @@ runs in the background), or press **Check for updates**.
 * **A newer Rockbox**: connect the iPod while Rockbox runs (it shows as a drive) and press **Update Rockbox on
   iPod**.  Nothing is formatted: settings, music, videos and the video chip's files stay.  Then eject the iPod and
   restart it (hold MENU + SELECT).
+
+**Themes and fonts** (iPod exFAT Setup > **Extras**, with the iPod connected while Rockbox runs): press **Get themes in
+browser...**.  The iPod Video theme page opens in your browser (the Rockbox site asks your browser "are you a person?"
+first, so the tool cannot download the list itself).  Download any theme there: as soon as its `.zip` has finished
+downloading, the tool asks **Install it on the iPod?** -- say Yes, and download the next one if you like (it keeps
+watching your Downloads folder for 15 minutes).  **Install from .zip...** installs a `.zip` you already have, and the
+font pack (`rockbox-fonts.zip`) works the same way.  On the iPod: Settings > Theme Settings > Browse Theme Files.
 
 ---
 
