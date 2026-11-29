@@ -65,6 +65,9 @@ works as in normal Rockbox.
 * Pulling the headphones out pauses a video.
 * Exact seeking and faster starts in Opus files.
 
+**Languages**: bcm-rockbox's own menus in English, Spanish, German, French and Japanese (Settings > General
+Settings > Language; Japanese needs a font with Japanese characters).
+
 **Other**
 * Your own start-up picture: `/.rockbox/boot_logo.jpg` (or `.bmp`).
 * **Display rescue**: MENU three times quickly restarts the screen (see [11](#11-when-something-goes-wrong)).
@@ -72,7 +75,8 @@ works as in normal Rockbox.
   Fragmentation.
 
 **PC tools** (Windows; Linux runs the `.py`)
-* **iPod exFAT Setup**: formats and installs in one step, moves everything to a bigger card, updates Rockbox without
+* **iPod exFAT Setup**: **Try it first** (Rockbox next to Apple's software, nothing erased), **keeps your iTunes
+  videos and music with their real names** when converting, formats and installs in one step, moves everything to a bigger card, updates Rockbox without
   formatting, fetches Apple's video files, and installs themes and fonts (from a .zip you download) and
   settings backups (Extras).
 * **iPod Defrag**: rejoins split files and repairs the "needs checking" mark.
@@ -84,7 +88,9 @@ works as in normal Rockbox.
 **You need:** an iPod Video 5G or 5.5G (any storage: original hard drive, iFlash, SD or CF card), a Windows PC
 (7 or newer) or a Linux PC, and a USB cable.  Mac is not supported.
 
-**Formatting erases everything on the iPod.  Copy your music and videos somewhere else first.**
+**Not ready to wipe your iPod?**  Choose **Try it first** (below): Rockbox is added next to Apple's software and
+nothing is erased.  **Converting** erases the iPod, but the tool can keep your iTunes videos (and music) for you --
+choose that under **iTunes library**.  Anything else you want to keep (photos, notes ...): copy it off first.
 
 1. Download **iPod exFAT Setup** from the [Releases](../../releases) page: `iPod-exFAT-Setup-win64.exe` for Windows
    10 / 11, `iPod-exFAT-Setup-win32.exe` for Windows 7 / 8, or `ipod_exfat_setup.py` for Linux (`sudo python3
@@ -94,19 +100,48 @@ works as in normal Rockbox.
 3. Connect the iPod.  If the program does not list it, put the iPod in **disk mode**: hold **MENU + SELECT** until it
    restarts (about 6 s), then at once hold **SELECT + PLAY** until "Disk Mode" appears.
 4. Pick what to do:
-   * **Convert a connected iPod**: an iPod that already has Rockbox or Apple's software.  Your Rockbox settings are
-     kept.
+   * **Try it first**: Rockbox goes next to Apple's software on an iPod that iTunes set up on Windows.  Nothing is
+     erased: your music, videos and Apple's software stay.  The iPod then starts Rockbox; **hold MENU while it
+     starts** (or switch **Hold** on) to start Apple's software instead.  To take Rockbox out again: **Restore a
+     backup...** with the backup file it saved.  (Apple's software needs the old FAT32 drive, so the 4 GB-per-file
+     limit stays until you convert.  A Mac-formatted iPod must first be restored with iTunes on Windows.)
+   * **Convert a connected iPod**: Rockbox only, on exFAT.  Your Rockbox settings are kept.  **iTunes library:
+     Keep videos** (the default) or **Keep videos and music** saves the iTunes files to the PC first and puts them
+     back with their real names (see [Your iTunes videos](#your-itunes-videos)); the PC needs that much free
+     space for a moment.
    * **New / blank drive**: a new card or an empty drive (in a USB adapter or an iPod in disk mode).
    * **Move to a bigger card / drive**: copies everything from an old card to a new one and fills the new one.
+     **iTunes library** sorts iTunes files into real names on the way (no extra space).
 5. Next to **iPod firmware (.ipsw)** press **Download**.  This fetches Apple's software update for your iPod model
    (about 6.5 MB), which holds the video chip's files.  It is found through The Apple Wiki, a community wiki that
    lists Apple's firmware files (it is not an Apple website); the program checks the file's SHA-1 checksum, so only
    Apple's original file is used.  Already have `iPod_25.1.3.ipsw` (5.5G) or `iPod_20.1.3.ipsw` (5G)?  Use **Browse**.
-6. Press **Erase iPod and install Rockbox on exFAT**, type `ERASE`, and wait.
+6. Press **Erase iPod and install Rockbox on exFAT**, type `ERASE`, and wait (Try it first: **Add Rockbox next to
+   Apple's software**; nothing to type, nothing erased).
 7. Unplug the iPod.  It starts Rockbox.
 
 The program keeps its files (the Rockbox build, downloaded firmware, backups) in `C:\bcm rockbox`
 (Linux: `~/bcm rockbox`); **Open my files folder** opens it.
+
+### Your iTunes videos
+
+iTunes stores everything on the iPod under scrambled names (`iPod_Control/Music/F00 ... F49/ABCD.m4v`); the real
+titles are only in iTunes' database.  The tool reads that database and gives every file its real name:
+
+| What | Where it goes |
+|---|---|
+| TV shows | `Videos/TV Shows/<show>/Season 1/S01E02 <title>.m4v` |
+| Movies | `Videos/Movies/<title> (<year>).m4v` |
+| Music videos | `Videos/Music Videos/<artist> - <title>.m4v` |
+| Video podcasts | `Videos/Podcasts/<podcast>/<title>.m4v` |
+| Music (if chosen) | `Music/<artist>/<album>/03 <title>.mp3` |
+| Audiobooks, podcasts | `Audiobooks/<author>/<book>/...`, `Podcasts/<podcast>/...` |
+
+Three ways to use it: **Convert** (keeps them while formatting), **Move to a bigger card** (sorts them on the way),
+or **Sort iTunes library...** (bottom of the window) for an iPod you keep as it is: pick the iPod, then copy the files
+to a folder on the PC, copy them into folders on the iPod, or move them there (no extra space, but Apple's software
+and iTunes no longer see them).  Videos bought from the iTunes Store with copy protection keep it and will not play in
+Rockbox.
 
 **5G or 5.5G?**  The 5.5G ("Enhanced") came in 30 GB and 80 GB and has a search option in its Music menu; the 5G came
 in 30 GB and 60 GB.  The program usually tells from the iPod itself and asks if it can't.

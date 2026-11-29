@@ -47,6 +47,13 @@ Command line (also used for testing on a disk image):
                                                /.rockbox/bcm_video_ui.bin (the video overlay bitmaps)
   ipod_exfat_setup.py --install-ipsw FILE [--to DRIVE]
                                             -> copy just those onto a connected Rockbox iPod (no reformat)
+  --itunes videos|all (with a convert or --migrate)
+                                            -> 1.19: keep the iPod's iTunes files with their real names in folders
+                                               (/Videos/TV Shows/<show>/Season N/..., /Videos/Movies, /Music/...)
+  ipod_exfat_setup.py --try (--disk N|--image F) --rockbox-zip Z --bootloader B [--root MOUNT] [--ipsw F] --yes
+                                            -> 1.19: Rockbox NEXT TO Apple's software, nothing erased (FAT32 iPod)
+  ipod_exfat_setup.py --sort-itunes DRIVE [--to FOLDER] [--move] [--music]
+                                            -> 1.19: the iTunes library of a mounted iPod into normal folders
 
 Clock sync (1.5-1.6) is gone: bcm overlay v85 uses Rockbox's own USB code.  1.7 removes the old helper from Windows
 start-up if it was installed.
@@ -103,6 +110,13 @@ last, under a temporary name, so an unplugged cable cannot leave half of it).
 1.17 (bcm overlay v146): macOS is no longer supported (Windows and Linux).  Public releases are numbered v1, v2, ...;
 a build that did not come from a release says "dev" and is always offered the newest release.
 
+1.19 (bcm overlay v150): "Try it first" -- Rockbox next to Apple's software on an iTunes-formatted (FAT32) iPod,
+nothing erased: the bootloader goes after Apple's firmware the way Rockbox's own ipodpatcher does it; hold MENU while
+it starts (or switch Hold on) for Apple's software; "Restore a backup..." takes it out again.  The iTunes library
+keeps its real names: Convert copies the iPod's videos (and, if you like, music) to this PC first and writes them back
+in Videos / Music folders; Move to a bigger card sorts them on the way; "Sort iTunes library..." does it on a connected
+iPod (copy to a PC folder, or copy / move on the iPod).
+
 1.18 (bcm overlay v148): the Rockbox theme site now puts a browser check ("Making sure you're not a bot!") in front of
 its theme list, so the list cannot be downloaded by a program any more (1.14-1.17 stopped with "File contains no
 section headers").  The tool now says so in plain words.  "Get themes in browser..." opens the iPod Video theme page
@@ -111,7 +125,7 @@ minutes after the last one).  "Install from .zip..." takes one by hand.  It does
 """
 import base64, datetime, hashlib, io, json, os, queue, re, shutil, struct, sys, threading, time, zipfile, zlib
 
-VERSION = '1.18'
+VERSION = '1.19'
 BCM_VERSION = 'dev'                       # the public release this copy came with (release builds stamp it)
 ALIGN = 4 << 20            # partition start and cluster heap: 4 MiB aligned (flash friendly)
 
@@ -2042,7 +2056,8 @@ def keep_source(disk, log):
     return None
 
 def setup(disk, rockbox_zip, bootloader, backup_path, keep=True, keep_dir=None, label='IPOD',
-          cluster=None, log=print, progress=lambda f: None, layout='auto', tree=None, ipsw=None, sample=None):
+          cluster=None, log=print, progress=lambda f: None, layout='auto', tree=None, ipsw=None, sample=None,
+          itunes=None, itunes_dir=None):
     """layout
       'partition': exFAT partition in normal 512-byte units with 512-byte
                    sectors -- any PC / card reader; max 2.2 TB
@@ -2079,6 +2094,10 @@ def setup(disk, rockbox_zip, bootloader, backup_path, keep=True, keep_dir=None, 
     else:
         zf = None
     add_video_folders(tree, log)
+    if itunes and itunes_dir:
+        # 1.19: the iPod's iTunes files, with their real names, copied to the PC now and written back below
+        log('keeping the iTunes library (%s)' % ('videos and music' if 'music' in itunes else 'videos'))
+        itunes_into_tree(tree, itunes_stage(disk, ipod, itunes, itunes_dir, log, progress), log)
     # 2. backup of the boot area
     if backup_path:
         log('saving a backup of the partition table and firmware partition')
@@ -2440,7 +2459,7 @@ class SrcVolume:
                 yield p, False, size, (lambda r=runs, s=size, v=valid: _RunReader(self, r, s, v)), stamp, utc
 
 def migrate(src, dst, unit=None, rockbox_zip=None, bootloader=None, label=None, cluster=None,
-            log=print, progress=lambda f: None, layout='auto', ipsw=None):
+            log=print, progress=lambda f: None, layout='auto', ipsw=None, itunes=None):
     """storage migration: the old card's firmware partition, Rockbox and every file onto a new (bigger) card in
     the right iPod layout, exFAT filling all of it; file dates kept; every file read back and compared (CRC-32)
     with what was read from the old card.  rockbox_zip: also install that Rockbox build (settings kept)."""
@@ -2459,6 +2478,9 @@ def migrate(src, dst, unit=None, rockbox_zip=None, bootloader=None, label=None, 
         except SetupError as ex:
             log('  skipped: %s (%s)' % (p, ex))
     log('  %d folders, %d files, %s' % (vol.dirs, vol.files, human(vol.used)))
+    if itunes:                                  # 1.19
+        itunes_sort_tree(t, itunes, log)
+        add_video_folders(t, log)
     zf = None
     if rockbox_zip:
         zf = zipfile.ZipFile(rockbox_zip)
@@ -2536,6 +2558,492 @@ def migrate(src, dst, unit=None, rockbox_zip=None, bootloader=None, label=None, 
         zf.close()
     log('every file was read back from the new card and matches the old card (CRC-32)')
     return plan
+
+# --------------------------------------------------------------------------
+# 1.19: an Apple-formatted iPod's iTunes library.  iTunes keeps every song and video under scrambled names
+# (iPod_Control/Music/F00 ... F49/ABCD.m4v); the real titles are only in iPod_Control/iTunes/iTunesDB.  This reads
+# that database and gives every file its real name in normal folders:
+#   /Videos/TV Shows/<show>/Season N/S01E02 <title>.m4v     /Videos/Movies/<title> (<year>).m4v
+#   /Videos/Music Videos/<artist> - <title>.m4v             /Videos/Podcasts/<podcast>/<title>.m4v
+#   /Music/<album artist>/<album>/<NN> <title>.mp3          /Audiobooks/<author>/<book>/...   /Podcasts/<podcast>/...
+# Database layout (as libgpod reads it; checked against Paul's iPod Video Extractor and a second writer): mhbd >
+# mhsd type 1 > mhlt > mhit (one per track: size +0x24, track number +0x2c, year +0x34, disc +0x5c, media type +0xd0,
+# season +0xd4, episode +0xd8) > mhod (strings: 24-byte header, then encoding (2 = UTF-8, else UTF-16LE), length,
+# two zero words, the text).
+
+ITUNES_VIDEO_EXT = ('.m4v', '.mp4', '.mov')
+ITUNES_KINDS_VIDEO = ('tv', 'movie', 'musicvideo', 'vpodcast')
+ITUNES_KINDS_AUDIO = ('music', 'audiobook', 'podcast')
+ITUNES_DB = 'iPod_Control/iTunes/iTunesDB'
+_ITUNES_STR = {1: 'title', 2: 'location', 3: 'album', 4: 'artist', 19: 'show', 20: 'episode_id',
+               22: 'albumartist', 27: 'sort_title', 31: 'sort_show'}
+
+def itunes_tracks(db):
+    """[dict(title, location, album, artist, albumartist, show, episode_id, sort_title, sort_show, media, season,
+    episode, track, disc, year, size)] from the bytes of an iTunesDB"""
+    if db[:4] != b'mhbd' or len(db) < 0x68:
+        raise SetupError('this is not an iTunes database (iTunesDB)')
+    u32 = lambda p: struct.unpack_from('<I', db, p)[0] if p + 4 <= len(db) else 0
+    p, mhlt = u32(4), None
+    while p + 16 <= len(db) and db[p:p + 4] == b'mhsd':
+        hl, tl, typ = u32(p + 4), u32(p + 8), u32(p + 12)
+        if typ == 1 and db[p + hl:p + hl + 4] == b'mhlt':
+            mhlt = p + hl
+            break
+        if tl < 16:
+            break
+        p += tl
+    if mhlt is None:
+        mhlt = db.find(b'mhlt')
+        if mhlt < 0:
+            raise SetupError('the iTunes database has no track list')
+    out = []
+    q = mhlt + u32(mhlt + 4)
+    for _ in range(u32(mhlt + 8)):
+        if db[q:q + 4] != b'mhit':
+            q = db.find(b'mhit', q)
+            if q < 0:
+                break
+        hl, tl, nm = u32(q + 4), u32(q + 8), u32(q + 12)
+        t = dict((k, '') for k in _ITUNES_STR.values())
+        t.update(size=u32(q + 0x24), track=u32(q + 0x2c) & 0xffff, year=u32(q + 0x34),
+                 disc=(u32(q + 0x5c) & 0xffff) if hl >= 0x60 else 0, media=u32(q + 0xd0) if hl >= 0xd4 else 0,
+                 season=u32(q + 0xd4) if hl >= 0xd8 else 0, episode=u32(q + 0xd8) if hl >= 0xdc else 0)
+        r, end = q + hl, q + max(tl, hl)
+        for _ in range(nm):
+            if r + 24 > end or db[r:r + 4] != b'mhod':
+                break
+            mtl, mt = u32(r + 8), u32(r + 12)
+            key = _ITUNES_STR.get(mt)
+            if key and mtl >= 40 and not t[key]:
+                b = r + 24
+                n = u32(b + 4)
+                raw = db[b + 16: b + 16 + n]
+                if len(raw) == n:
+                    t[key] = raw.decode('utf-8' if u32(b) == 2 else 'utf-16-le', 'replace').replace('\0', '').strip()
+            r += max(mtl, 24)
+        if t['location']:
+            out.append(t)
+        q += max(tl, hl, 16)
+    return out
+
+def itunes_rel(location):
+    """':iPod_Control:Music:F12:ABCD.m4v' -> 'iPod_Control/Music/F12/ABCD.m4v'"""
+    return '/'.join(p for p in location.replace('\\', ':').replace('/', ':').split(':') if p)
+
+def itunes_kind(t):
+    ext = os.path.splitext(t['location'])[1].lower()
+    m = t['media']
+    if ext in ITUNES_VIDEO_EXT or m & 0x62:            # 0x02 movie, 0x20 music video, 0x40 TV show
+        if m & 0x40 or t['show'] or t['sort_show']:
+            return 'tv'
+        if m & 0x20:
+            return 'musicvideo'
+        if m & 0x04:
+            return 'vpodcast'
+        return 'movie'
+    if m & 0x08 or ext == '.m4b':
+        return 'audiobook'
+    if m & 0x04:
+        return 'podcast'
+    return 'music'
+
+def _itunes_name(s, n=100):
+    s = re.sub(r'[\x00-\x1f"*/:<>?\\|]', '_', s or '').strip().strip('.').strip()
+    return s[:n].rstrip(' .') or ''
+
+def itunes_dest(t, kind):
+    """where the file goes on the new layout (a path from the drive root, '/' separated)"""
+    ext = os.path.splitext(t['location'])[1].lower() or '.m4v'
+    title = (_itunes_name(t['title']) or _itunes_name(t['sort_title']) or
+             _itunes_name(os.path.splitext(itunes_rel(t['location']).split('/')[-1])[0]) or 'Untitled')
+    artist = _itunes_name(t['artist'], 60)
+    if kind == 'tv':
+        show = _itunes_name(t['show'] or t['sort_show'] or t['album'], 80) or 'Unknown Show'
+        s, e = t['season'], t['episode']
+        m = re.search(r'[Ss](\d{1,2})\s*[._-]?\s*[Ee](\d{1,3})', t['episode_id'] + ' ' + t['title'])
+        if m:
+            s = s or int(m.group(1)); e = e or int(m.group(2))
+        if re.match(r'(?i)^s\d{1,2}\s*[._-]?\s*e\d{1,3}\b', title):
+            name = title                                 # the title already starts with S01E02
+        elif s and e:
+            name = 'S%02dE%02d %s' % (s, e, title)
+        elif e:
+            name = '%02d - %s' % (e, title)
+        else:
+            name = title
+        return '/Videos/TV Shows/%s/%s%s%s' % (show, 'Season %d/' % s if s else '', name, ext)
+    if kind == 'movie':
+        return '/Videos/Movies/%s%s%s' % (title, ' (%d)' % t['year'] if 1900 < t['year'] < 2100 else '', ext)
+    if kind == 'musicvideo':
+        return '/Videos/Music Videos/%s%s%s' % (artist + ' - ' if artist else '', title, ext)
+    if kind == 'vpodcast':
+        return '/Videos/Podcasts/%s/%s%s' % (_itunes_name(t['album'] or t['artist'], 80) or 'Podcast', title, ext)
+    nr = ('%d-%02d ' % (t['disc'], t['track']) if t['disc'] > 1 and t['track'] else
+          '%02d ' % t['track'] if t['track'] else '')
+    if kind == 'audiobook':
+        return '/Audiobooks/%s/%s/%s%s%s' % (artist or 'Unknown Author', _itunes_name(t['album'], 80) or title,
+                                             nr, title, ext)
+    if kind == 'podcast':
+        return '/Podcasts/%s/%s%s' % (_itunes_name(t['album'] or t['artist'], 80) or 'Podcast', title, ext)
+    who = _itunes_name(t['albumartist'], 60) or artist or 'Unknown Artist'
+    return '/Music/%s/%s/%s%s%s' % (who, _itunes_name(t['album'], 80) or 'Unknown Album', nr, title, ext)
+
+def itunes_plan(tracks, kinds):
+    """[(source path from the drive root, new path, kind, size)] for the tracks of the wanted kinds; new names made
+    unique ("Title (2).m4v")"""
+    out, seen = [], set()
+    for t in tracks:
+        k = itunes_kind(t)
+        if k not in kinds:
+            continue
+        dst = itunes_dest(t, k)
+        base, ext = os.path.splitext(dst)
+        n = 2
+        while dst.lower() in seen:
+            dst = '%s (%d)%s' % (base, n, ext); n += 1
+        seen.add(dst.lower())
+        out.append((itunes_rel(t['location']), dst, k, t['size']))
+    return out
+
+def itunes_summary(plan):
+    c = {}
+    for _, _, k, _ in plan:
+        c[k] = c.get(k, 0) + 1
+    names = (('tv', 'TV episode'), ('movie', 'movie'), ('musicvideo', 'music video'), ('vpodcast', 'video podcast'),
+             ('music', 'song'), ('audiobook', 'audiobook file'), ('podcast', 'podcast episode'))
+    return ', '.join('%d %s%s' % (c[k], n, '' if c[k] == 1 else 's') for k, n in names if c.get(k)) or 'nothing'
+
+def itunes_kinds(choice):
+    """'videos' / 'all' (GUI and --itunes) -> the kinds"""
+    return ITUNES_KINDS_VIDEO + (ITUNES_KINDS_AUDIO if choice == 'all' else ())
+
+def ci_path(root, rel):
+    """a path under root found case-insensitively (iPod_Control may be ipod_control ...); None = missing"""
+    p = root
+    for part in [x for x in rel.split('/') if x]:
+        q = os.path.join(p, part)
+        if not os.path.exists(q):
+            try:
+                low = part.lower()
+                hit = next((n for n in os.listdir(p) if n.lower() == low), None)
+            except OSError:
+                hit = None
+            if hit is None:
+                return None
+            q = os.path.join(p, hit)
+        p = q
+    return p
+
+def itunes_drives():
+    """mounted drives / mount points that hold an iTunes library (iPod_Control/iTunes/iTunesDB)"""
+    if os.name == 'nt':
+        import string
+        cands = ['%s:\\' % c for c in string.ascii_uppercase if c not in 'AB' and os.path.exists('%s:\\' % c)]
+    else:
+        cands = []
+        for base in ('/media', '/run/media', '/mnt'):
+            for dp, dn, fn in os.walk(base) if os.path.isdir(base) else ():
+                if dp.count(os.sep) - base.count(os.sep) >= 2:
+                    dn[:] = []
+                cands += [os.path.join(dp, d) for d in dn]
+    return [c for c in cands if ci_path(c, ITUNES_DB)]
+
+def organize_itunes(root, dest, kinds, move=False, log=print, progress=lambda f: None):
+    """the iTunes library of a mounted iPod (root) into normal folders under dest (the same drive or a folder on
+    the PC).  move=True (same drive only): renamed in place, no extra space; Apple's software no longer finds them.
+    Otherwise copied (and checked by size); files already there with the same size are skipped."""
+    dbp = ci_path(root, ITUNES_DB)
+    if not dbp:
+        raise SetupError('%s has no iTunes library (iPod_Control/iTunes/iTunesDB not found)' % root)
+    with open(dbp, 'rb') as f:
+        tracks = itunes_tracks(f.read())
+    plan = itunes_plan(tracks, kinds)
+    log('iTunes library on %s: %d tracks; to sort: %s' % (root, len(tracks), itunes_summary(plan)))
+    same = os.path.splitdrive(os.path.abspath(dest))[0].lower() == os.path.splitdrive(os.path.abspath(root))[0].lower() \
+        if os.name == 'nt' else os.stat(dest).st_dev == os.stat(root).st_dev
+    if move and not same:
+        raise SetupError('moving only works on the iPod itself -- copy to a folder on the PC instead')
+    jobs, missing, need = [], 0, 0
+    for src_rel, dst, k, _ in plan:
+        sp = ci_path(root, src_rel)
+        if not sp:
+            missing += 1
+            continue
+        dp = os.path.join(dest, *dst.strip('/').split('/'))
+        sz = os.path.getsize(sp)
+        if os.path.exists(dp) and os.path.getsize(dp) == sz:
+            continue
+        jobs.append((sp, dp, sz))
+        need += 0 if move else sz
+    if missing:
+        log('  %d file%s the database names %s not on the iPod (skipped)' % (missing, '' if missing == 1 else 's', 'is' if missing == 1 else 'are'))
+    if not jobs:
+        log('  nothing to do: everything is already sorted')
+        return 0
+    free = shutil.disk_usage(dest).free
+    if need + (64 << 20) > free:
+        raise SetupError('not enough free space on %s: %s needed, %s free' % (dest, human(need), human(free)))
+    total = sum(j[2] for j in jobs) or 1
+    done = 0
+    for i, (sp, dp, sz) in enumerate(jobs):
+        os.makedirs(os.path.dirname(dp), exist_ok=True)
+        if move:
+            os.replace(sp, dp)
+        else:
+            with open(sp, 'rb') as a, open(dp + '.part', 'wb') as b:
+                while True:
+                    buf = a.read(CHUNK)
+                    if not buf:
+                        break
+                    b.write(buf)
+                    done += len(buf); progress(done / total)
+                b.flush(); os.fsync(b.fileno())
+            if os.path.getsize(dp + '.part') != sz:
+                raise SetupError('copy of %s came out the wrong size' % sp)
+            os.replace(dp + '.part', dp)
+        if move:
+            done += sz; progress(done / total)
+        if i < 3 or (i + 1) % 100 == 0:
+            log('  %s -> %s' % (os.path.relpath(sp, root), os.path.relpath(dp, dest)))
+    progress(1.0)
+    log('%d files %s into %s' % (len(jobs), 'moved' if move else 'copied', dest))
+    return len(jobs)
+
+def _vol_lookup(vol, rel, cache):
+    """an entry (name, is_dir, size, first, contiguous, valid, stamp, utc) of the old volume, case-insensitively"""
+    parts = [x for x in rel.split('/') if x]
+    first, length, contig, path = vol.root, 0, False, ''
+    for i, part in enumerate(parts):
+        ents = cache.get(path)
+        if ents is None:
+            ents = cache[path] = {e[0].lower(): e for e in vol.entries(first, length, contig)}
+        e = ents.get(part.lower())
+        if e is None:
+            return None
+        if i == len(parts) - 1:
+            return e
+        if not e[1]:
+            return None
+        first, length, contig = e[3], e[2] if vol.fs == 'exFAT' else 0, e[4]
+        path += '/' + part.lower()
+    return None
+
+def itunes_from_volume(vol, kinds, log=print):
+    """[(new path, size, opener, stamp)] for the iTunes library of an old FAT32 / exFAT volume read straight from
+    the disk; [] when it has none"""
+    cache = {}
+    e = _vol_lookup(vol, ITUNES_DB, cache)
+    if not e:
+        log('  no iTunes library on this iPod (iPod_Control/iTunes/iTunesDB) -- nothing to sort')
+        return []
+    db = _RunReader(vol, vol.runs(e[3], e[2], e[4]), e[2], e[5]).read()
+    tracks = itunes_tracks(db)
+    plan = itunes_plan(tracks, kinds)
+    out, missing = [], 0
+    for src_rel, dst, k, _ in plan:
+        f = _vol_lookup(vol, src_rel, cache)
+        if not f or f[1]:
+            missing += 1
+            continue
+        runs = vol.runs(f[3], f[2], f[4])
+        out.append((dst, f[2], (lambda r=runs, s=f[2], v=f[5]: _RunReader(vol, r, s, v)), (f[6], f[7])))
+    log('  iTunes library: %d tracks; kept with their real names: %s%s'
+        % (len(tracks), itunes_summary([p for p in plan if _vol_lookup(vol, p[0], cache)]),
+           ' (%d listed but missing on the iPod)' % missing if missing else ''))
+    return out
+
+def itunes_stage(disk, ipod, kinds, stage_dir, log=print, progress=lambda f: None):
+    """Convert keeps the iTunes files: they are read from the iPod (straight from the disk) into stage_dir on this
+    PC before anything is erased; [(new path, size, local file)] for the new exFAT"""
+    if ipod.data_off is None or ipod.data_fs not in ('FAT32', 'exFAT'):
+        log('  the iPod\'s music partition cannot be read (%s) -- no iTunes files kept' % ipod.data_fs)
+        return []
+    vol = SrcVolume(disk, ipod.data_off)
+    items = itunes_from_volume(vol, kinds, log)
+    if not items:
+        return []
+    need = sum(s for _, s, _, _ in items)
+    os.makedirs(stage_dir, exist_ok=True)
+    free = shutil.disk_usage(stage_dir).free
+    if need + (1 << 30) > free:
+        raise SetupError('keeping the iTunes files needs %s free on this PC (%s); %s is free.  Choose "Videos only", '
+                         'or free some space, or copy them off first ("Sort iTunes library...")'
+                         % (human(need + (1 << 30)), stage_dir, human(free)))
+    log('  copying %s of iTunes files to %s first (they go back onto the iPod after the format)'
+        % (human(need), stage_dir))
+    out, done = [], 0
+    for dst, size, opener, stamp in items:
+        lp = os.path.join(stage_dir, *dst.strip('/').split('/'))
+        os.makedirs(os.path.dirname(lp), exist_ok=True)
+        crc = 0
+        with opener() as src, open(lp, 'wb') as f:
+            left = size
+            while left > 0:
+                b = src.read(min(CHUNK, left))
+                if not b:
+                    break
+                f.write(b); crc = zlib.crc32(b, crc)
+                left -= len(b); done += len(b)
+                progress(0.5 * done / max(need, 1))
+            f.flush(); os.fsync(f.fileno())
+        if os.path.getsize(lp) != size:
+            raise SetupError('copying %s to the PC failed' % dst)
+        out.append((dst, size, lp, stamp))
+    log('  %d iTunes files copied to the PC' % len(out))
+    return out
+
+def itunes_into_tree(tree, items, log=print):
+    for dst, size, lp, stamp in items:
+        try:
+            tree.add(dst, size, (lambda p=lp: open(p, 'rb')), src='itunes', stamp=stamp)
+        except SetupError as ex:
+            log('  skipped %s (%s)' % (dst, ex))
+
+def itunes_sort_tree(tree, kinds, log=print):
+    """Move to a bigger card: the old card's iTunes files get their real names on the new one (no extra space)"""
+    def node(path):
+        n = tree.root
+        for part in [x for x in path.split('/') if x]:
+            n = n.children.get(tree.key(part)) if n and n.is_dir else None
+            if n is None:
+                return None
+        return n
+    dbn = node(ITUNES_DB)
+    if dbn is None or dbn.is_dir:
+        log('  no iTunes library on the old card -- nothing to sort')
+        return 0
+    with dbn.opener() as f:
+        tracks = itunes_tracks(f.read(dbn.size))
+    plan = itunes_plan(tracks, kinds)
+    moved = 0
+    for src_rel, dst, k, _ in plan:
+        n = node(src_rel)
+        if n is None or n.is_dir:
+            continue
+        tree.add(dst, n.size, n.opener, src=n.src, stamp=n.stamp)
+        tree.remove(src_rel)
+        moved += 1
+    log('  iTunes library: %d tracks; %d files get their real names (%s)'
+        % (len(tracks), moved, itunes_summary(plan)))
+    return moved
+
+# --------------------------------------------------------------------------
+# 1.19: "Try it first": Rockbox next to Apple's software on an iPod that keeps its iTunes layout (FAT32).  Nothing is
+# erased.  The Rockbox bootloader goes into the OS image AFTER Apple's firmware, exactly as Rockbox's own installer
+# (utils/ipodpatcher/ipodpatcher.c, add_bootloader) does it: the image's entry point moves to the bootloader, which
+# starts Rockbox -- or, with MENU held / Hold on, jumps back to Apple's firmware still in RAM ("portalplayer" at
+# +0x20, bootloader/ipod.c).  Rockbox and its files go onto the FAT32 drive.  "Restore a backup..." takes the
+# bootloader out again.
+
+def apple_os_check(ipod):
+    """'apple' (Apple's firmware alone), 'dual' (Apple's + a bootloader appended), 'rockbox' (bootloader only)"""
+    im = ipod.images[ipod.osos]
+    head = ipod._read(ipod.fwoffset + im['devOffset'], 4096)
+    if head[0x20:0x2c] == b'portalplayer':
+        return 'dual' if im['entryOffset'] else 'apple'
+    return 'rockbox'
+
+def append_bootloader(disk, ipod, boot, log=print):
+    """ipodpatcher's add_bootloader for the iPod Video: Apple's OS image + the bootloader at entryOffset"""
+    unit = ipod.unit
+    im = ipod.images[ipod.osos]
+    entry = im['entryOffset'] or align_up(im['len'], unit)
+    padded = align_up(len(boot), unit)
+    start = ipod.fwoffset + im['devOffset']
+    later = sorted((i for i, x in enumerate(ipod.images) if x['devOffset'] > im['devOffset']),
+                   key=lambda i: ipod.images[i]['devOffset'])
+    delta = 0
+    if later and im['devOffset'] + entry + padded > ipod.images[later[0]]['devOffset']:
+        delta = align_up(im['devOffset'] + entry + padded - ipod.images[later[0]]['devOffset'] + unit, unit)
+        a = ipod.fwoffset + ipod.images[later[0]]['devOffset']
+        last = ipod.images[later[-1]]
+        b = ipod.fwoffset + align_up(last['devOffset'] + last['len'], unit)
+        if b + delta > ipod.fw_start + ipod.fw_size:
+            raise SetupError('the firmware partition has no room for the bootloader next to Apple\'s firmware')
+        log('  moving Apple\'s other firmware images %s up to make room' % human(delta))
+        pos = b
+        while pos > a:                                  # from the end backwards: the ranges overlap
+            k = min(CHUNK, pos - a)
+            data = ipod._read(pos - k, k)
+            write_at(disk, pos - k + delta, data)
+            pos -= k
+    apple = ipod._read(start, entry)
+    apple_len = entry if im['entryOffset'] else im['len']     # a bootloader there already is replaced
+    image = apple + boot
+    chk = sum(image) & 0xffffffff
+    write_at(disk, start, image + bytes(padded - len(boot)))
+    dpos = ipod.fw_start + ipod.diroffset
+    d = bytearray(ipod._read(dpos, 40 * len(ipod.images)))
+    o = 40 * ipod.osos
+    struct.pack_into('<I', d, o + 16, entry + len(boot))
+    struct.pack_into('<I', d, o + 24, entry)
+    struct.pack_into('<I', d, o + 28, chk)
+    struct.pack_into('<I', d, o + 36, 0xffffffff)
+    for i in later:
+        struct.pack_into('<I', d, 40 * i + 12, ipod.images[i]['devOffset'] + delta)
+    write_at(disk, dpos, bytes(d))
+    disk.flush()
+    return entry, apple_len, hashlib.sha1(apple[:apple_len]).hexdigest()
+
+def try_install(disk, rockbox_zip, bootloader, backup_path, root=None, ipsw=None, log=print, progress=lambda f: None):
+    """Rockbox next to Apple's software (see above).  root: where the iPod's FAT32 drive is mounted (found from the
+    disk when None)"""
+    ipod = Ipod(disk)
+    log('iPod: ' + ipod.describe())
+    kind = apple_os_check(ipod)
+    if kind == 'rockbox':
+        raise SetupError('this iPod has no Apple software any more (it already runs only Rockbox) -- nothing to try')
+    if ipod.data_fs != 'FAT32':
+        raise SetupError('Apple\'s software needs the iPod\'s drive as FAT32; this one is %s.%s'
+                         % (ipod.data_fs or 'not readable', '  A Mac-formatted iPod (HFS+) must first be restored '
+                         'with iTunes on Windows.' if 'unreadable' in str(ipod.data_fs) else ''))
+    boot = load_bootloader(bootloader)
+    zipfile.ZipFile(rockbox_zip).close()
+    if root is None:
+        for vol, paths in disk.volumes():
+            for p in paths:
+                if os.path.isdir(p) and (ci_path(p, 'iPod_Control') or os.path.isdir(os.path.join(p, '.rockbox'))):
+                    root = p
+                    break
+            if root:
+                break
+    if not root:
+        raise SetupError('the iPod\'s drive is not open on this PC (no drive letter / mount point).  Put it in disk '
+                         'mode, wait until it shows up, then try again.')
+    log('  the iPod\'s drive: %s' % root)
+    if shutil.disk_usage(root).free < (64 << 20):
+        raise SetupError('the iPod is full: Rockbox needs about 30 MB free')
+    if backup_path:
+        log('saving a backup of the partition table and firmware partition (Restore a backup... undoes this)')
+        make_backup(ipod, backup_path, log)
+    # 1. Rockbox onto the FAT32 drive (through the PC's own file system); settings already there are kept
+    log('copying Rockbox to %s' % os.path.join(root, '.rockbox'))
+    update_rockbox_on_drive(root, rockbox_zip, log, lambda f: progress(0.8 * f), fresh=True)
+    if ipsw:
+        install_ipsw(root, ipsw, log)
+    for d in ('Videos/Movies', 'Videos/TV Shows'):
+        os.makedirs(os.path.join(root, *d.split('/')), exist_ok=True)
+    # 2. the bootloader after Apple's firmware (the drive is taken offline for the raw write)
+    disk.prepare_write(log)
+    if os.name == 'nt':
+        disk.lock_volumes(log)
+    else:
+        disk.lock_volumes()
+    entry, apple_len, apple_sha = append_bootloader(disk, ipod, boot, log)
+    log('  Rockbox bootloader added after Apple\'s firmware (at +%s)' % human(entry))
+    after = Ipod(disk)
+    im2 = after.images[after.osos]
+    if (after.fwoffset is None or im2['entryOffset'] != entry or im2['len'] != entry + len(boot)
+            or after._read(after.fwoffset + im2['devOffset'] + entry, len(boot)) != boot
+            or hashlib.sha1(after._read(after.fwoffset + im2['devOffset'], apple_len)).hexdigest()
+            != apple_sha or apple_os_check(after) != 'dual'):
+        raise SetupError('verify: the firmware partition did not read back correctly -- use "Restore a backup..."')
+    log('  checked: Apple\'s firmware unchanged, the bootloader after it, the image checksum right')
+    disk.finish()
+    progress(1.0)
+    log('DONE.  Eject the iPod and unplug it.  It starts Rockbox; hold MENU while it starts (or switch Hold on) '
+        'for Apple\'s software.')
 
 # --------------------------------------------------------------------------
 # clock: the bcm-rockbox firmware sets its clock when it sees this file's data arrive over USB
@@ -2941,11 +3449,12 @@ def rockbox_fetch(rel, log=print, progress=lambda f: None):
     log('Rockbox %s saved to %s' % (zip_bcm_version(dest) or rel['tag'], dest))
     return dest
 
-def update_rockbox_on_drive(root, zip_path, log=print, progress=lambda f: None):
+def update_rockbox_on_drive(root, zip_path, log=print, progress=lambda f: None, fresh=False):
     """a Rockbox build onto a connected Rockbox iPod (no format).  Only what the zip holds is written (config.cfg,
-    themes you added, the VideoCore files and the music are not in it); rockbox.ipod last, via a temporary name."""
+    themes you added, the VideoCore files and the music are not in it); rockbox.ipod last, via a temporary name.
+    fresh=True (1.19, Try it first): the drive need not have Rockbox yet."""
     rb = os.path.join(root, '.rockbox')
-    if not os.path.isfile(os.path.join(rb, 'rockbox.ipod')):
+    if not fresh and not os.path.isfile(os.path.join(rb, 'rockbox.ipod')):
         raise SetupError('%s has no Rockbox' % root)
     with zipfile.ZipFile(zip_path) as z:
         mem = [m for m in z.infolist() if not m.is_dir()]
@@ -3301,6 +3810,97 @@ def extras_window(parent, TITLE):
     ttk.Button(btns, text='Back up settings...', command=backup).pack(side='right', padx=6)
     pump()
 
+def itunes_window(parent, TITLE):
+    """1.19: an Apple-formatted iPod's iTunes library into normal folders (pick the drive, the rest is automatic)"""
+    import tkinter as tk
+    from tkinter import ttk, filedialog, messagebox
+    w = tk.Toplevel(parent)
+    w.title('%s: Sort iTunes library' % TITLE)
+    w.geometry('760x520')
+    q = queue.Queue()
+    f = ttk.Frame(w, padding=10); f.pack(fill='both', expand=True)
+    f.columnconfigure(1, weight=1)
+    ttk.Label(f, text='iTunes keeps your songs and videos on the iPod under scrambled names (iPod_Control/Music/F00 '
+              '... F49).  This gives them their real names in normal folders: Videos/TV Shows/<show>/Season N, '
+              'Videos/Movies, Videos/Music Videos, Music/<artist>/<album> ...', wraplength=720,
+              justify='left').grid(row=0, column=0, columnspan=3, sticky='w', pady=(0, 8))
+    ttk.Label(f, text='iPod:').grid(row=1, column=0, sticky='w')
+    drv = tk.StringVar()
+    box = ttk.Combobox(f, textvariable=drv, state='readonly'); box.grid(row=1, column=1, sticky='ew', padx=6)
+    def find():
+        ds = itunes_drives()
+        box['values'] = ds
+        if ds:
+            box.current(0); note['text'] = ''
+        else:
+            drv.set(''); note['text'] = ('No iPod with an iTunes library found.  Put it in disk mode (or iTunes\' '
+                                          '"Enable disk use") and press Refresh.')
+    ttk.Button(f, text='Refresh', command=find).grid(row=1, column=2)
+    note = ttk.Label(f, text='', foreground='#a33'); note.grid(row=2, column=0, columnspan=3, sticky='w')
+    what = tk.StringVar(value='videos')
+    wf = ttk.Frame(f); wf.grid(row=3, column=0, columnspan=3, sticky='w', pady=(6, 0))
+    ttk.Radiobutton(wf, text='Videos only', variable=what, value='videos').pack(side='left')
+    ttk.Radiobutton(wf, text='Videos and music', variable=what, value='all').pack(side='left', padx=12)
+    how = tk.StringVar(value='pc')
+    hf = ttk.Frame(f); hf.grid(row=4, column=0, columnspan=3, sticky='w', pady=(6, 0))
+    ttk.Radiobutton(hf, text='Copy to a folder on this PC', variable=how, value='pc').pack(anchor='w')
+    ttk.Radiobutton(hf, text='Copy into folders on the iPod (Apple\'s software keeps them too; uses the same space '
+                    'again)', variable=how, value='copy').pack(anchor='w')
+    ttk.Radiobutton(hf, text='Move into folders on the iPod (no extra space; Apple\'s software and iTunes no longer '
+                    'see them)', variable=how, value='move').pack(anchor='w')
+    bar = ttk.Progressbar(f, maximum=1000); bar.grid(row=5, column=0, columnspan=3, sticky='ew', pady=6)
+    logw = tk.Text(f, height=12, wrap='word', state='disabled'); logw.grid(row=6, column=0, columnspan=3, sticky='nsew')
+    f.rowconfigure(6, weight=1)
+    st = dict(busy=False)
+    def log(s):
+        to_logfile(s); q.put(('log', s))
+    def pump():
+        try:
+            while True:
+                k, v = q.get_nowait()
+                if k == 'log':
+                    logw.configure(state='normal'); logw.insert('end', v + '\n'); logw.see('end')
+                    logw.configure(state='disabled')
+                elif k == 'prog':
+                    bar['value'] = int(v * 1000)
+                elif k == 'done':
+                    st['busy'] = False
+                    if v:
+                        messagebox.showerror(TITLE, v, parent=w)
+        except queue.Empty:
+            pass
+        if w.winfo_exists():
+            w.after(100, pump)
+    def start():
+        if st['busy']:
+            return
+        root = drv.get()
+        if not root:
+            messagebox.showwarning(TITLE, 'Choose the iPod (Refresh if it is not listed).', parent=w); return
+        dest = root
+        if how.get() == 'pc':
+            dest = filedialog.askdirectory(parent=w, title='Where on this PC?')
+            if not dest:
+                return
+        elif how.get() == 'move' and not messagebox.askyesno(TITLE, 'Move the files into normal folders on the '
+                                                           'iPod?\n\nApple\'s software and iTunes will no longer '
+                                                           'find them (iTunes may copy them again at the next sync).',
+                                                           parent=w):
+            return
+        st['busy'] = True
+        def run():
+            err = None
+            try:
+                organize_itunes(root, dest, itunes_kinds(what.get()), move=how.get() == 'move', log=log,
+                                progress=lambda x: q.put(('prog', x)))
+            except Exception as ex:
+                err = str(ex) or ex.__class__.__name__
+                log('ERROR: ' + err)
+            q.put(('done', err))
+        threading.Thread(target=run, daemon=True).start()
+    ttk.Button(f, text='Sort', command=start).grid(row=7, column=2, sticky='e', pady=(8, 0))
+    find(); pump()
+
 def gui():
     import tkinter as tk
     from tkinter import ttk, filedialog, messagebox, simpledialog
@@ -3328,6 +3928,9 @@ def gui():
 
     mode = tk.StringVar(value='ipod')
     mf = ttk.Frame(frm); mf.grid(row=1, column=0, columnspan=3, sticky='w', pady=(0, 6))
+    ttk.Radiobutton(mf, text='Try it first: add Rockbox NEXT TO Apple\'s software -- nothing erased (iPod formatted '
+                    'by iTunes on Windows; hold MENU while it starts for Apple\'s)', variable=mode,
+                    value='try').pack(anchor='w')                 # 1.19
     ttk.Radiobutton(mf, text='Convert a connected iPod (keeps its firmware partition, backs it up)',
                     variable=mode, value='ipod').pack(anchor='w')
     ttk.Radiobutton(mf, text='New / blank drive (SD card, CF card, iPod hard drive in a USB adapter, or an iPod '
@@ -3390,6 +3993,18 @@ def gui():
     keep_chk = ttk.Checkbutton(opt, text='Keep my Rockbox settings, themes, fonts and VideoCore files',
                                variable=keep_var)
     keep_chk.pack(side='left')
+    # 1.19: the iTunes library (Convert: copied to this PC first and back; Move: sorted on the way)
+    ITUNES = [('Leave as it is', None), ('Keep videos (real names, Videos folders)', 'videos'),
+              ('Keep videos and music', 'all')]
+    it_frame = ttk.Frame(frm)
+    ttk.Label(it_frame, text='iTunes library:').pack(side='left')
+    it_var = tk.StringVar(value=ITUNES[1][0])
+    ttk.Combobox(it_frame, textvariable=it_var, values=[x for x, _ in ITUNES], width=40,
+                 state='readonly').pack(side='left', padx=6)
+    it_note = ttk.Label(it_frame, text='', foreground='#555'); it_note.pack(side='left')
+    def itunes_choice():
+        c = dict(ITUNES)[it_var.get()]
+        return itunes_kinds(c) if c else None
     ttk.Label(opt, text='   Name:').pack(side='left')
     label_var = tk.StringVar(value='IPOD')
     ttk.Entry(opt, textvariable=label_var, width=12).pack(side='left')
@@ -3437,6 +4052,8 @@ def gui():
     ck = ttk.Button(extra, text='Set clock now')
     ttk.Button(extra, text='Extras (themes, fonts, settings)...',
                command=lambda: extras_window(root, TITLE)).pack(side='left', padx=(8, 0))   # 1.14
+    ttk.Button(extra, text='Sort iTunes library...',
+               command=lambda: itunes_window(root, TITLE)).pack(side='left', padx=(8, 0))   # 1.19
     # 1.16: updates
     upd = ttk.Frame(frm); upd.grid(row=19, column=0, columnspan=4, sticky='ew', pady=(6, 0))
     ttk.Label(upd, text='Updates:').pack(side='left')
@@ -3460,7 +4077,7 @@ def gui():
 
     def refresh(*_):
         try:
-            if mode.get() in ('ipod', 'move'):
+            if mode.get() in ('ipod', 'move', 'try'):
                 st['items'] = [(n, ip) for n, ip in find_ipods()]
                 disk_box['values'] = ['Disk %d: %s, %s' % (n, ip.disk.name, human(ip.disk.size))
                                       for n, ip in st['items']]
@@ -3525,6 +4142,17 @@ def gui():
             fill_to()
         elif mode.get() == 'ipod':
             info['text'] = it.describe()
+        elif mode.get() == 'try':                     # 1.19
+            try:
+                k_ = apple_os_check(it)
+            except Exception:
+                k_ = '?'
+            info['text'] = it.describe() + ('\n' + (
+                'Ready: Apple\'s software stays, Rockbox is added next to it.' if k_ == 'apple' and it.data_fs == 'FAT32'
+                else 'Rockbox is already next to Apple\'s software here -- this updates it.' if k_ == 'dual'
+                else 'Not possible: this iPod has no Apple software any more.' if k_ == 'rockbox'
+                else 'Not possible: Apple\'s software needs a FAT32 drive (a Mac-formatted iPod must first be '
+                     'restored with iTunes on Windows).'))
         else:
             info['text'] = ('%s, %s, %s bus, PC sees %d-byte sectors%s%s.  The whole disk will be erased.%s'
                             % (it['name'], human(it['size']), it['bus'], it['sector'],
@@ -3536,9 +4164,17 @@ def gui():
     def set_mode(*_):
         new = mode.get() == 'new'
         move = mode.get() == 'move'
+        trym = mode.get() == 'try'
         disk_lbl['text'] = 'Disk:' if new else 'From:' if move else 'iPod:'
         go['text'] = ('Erase disk and build iPod layout' if new else 'Copy everything to the new drive' if move
+                      else 'Add Rockbox next to Apple\'s software' if trym
                       else 'Erase iPod and install Rockbox on exFAT')
+        if mode.get() in ('ipod', 'move'):            # 1.19
+            it_frame.grid(row=8, column=0, columnspan=3, sticky='w', pady=(0, 4))
+            it_note['text'] = ('(sorted on the way, no extra space)' if move else
+                               '(copied to this PC first, then back -- needs that much free space here)')
+        else:
+            it_frame.grid_remove()
         if move:
             to_lbl.grid(row=11, column=0, sticky='w'); to_box.grid(row=11, column=1, sticky='ew', padx=6, pady=2)
             to_info.grid(row=12, column=0, columnspan=3, sticky='w', pady=(2, 6))
@@ -3559,7 +4195,10 @@ def gui():
             model_lbl.grid_remove(); model_box.grid_remove(); kd_lbl.grid_remove(); kd_ent.grid_remove()
             kd_btn.grid_remove()
             bk_lbl.grid(); bk_ent.grid(); bk_btn.grid()
-            keep_chk.pack(side='left', before=opt.winfo_children()[1])
+            if trym:                                  # 1.19: settings already on the iPod are kept anyway
+                keep_chk.pack_forget()
+            else:
+                keep_chk.pack(side='left', before=opt.winfo_children()[1])
         refresh()
     mode.trace_add('write', set_mode)
 
@@ -3597,6 +4236,12 @@ def gui():
                     elif mode.get() == 'new':
                         messagebox.showinfo(TITLE, 'Done.  Eject the drive and put it in the iPod (or unplug the '
                                             'iPod), then hold MENU+SELECT to start it.')
+                    elif mode.get() == 'try':
+                        messagebox.showinfo(TITLE, 'Done -- nothing was erased.  Eject the iPod and unplug it: it '
+                                            'starts Rockbox.  For Apple\'s software, hold MENU while it starts (or '
+                                            'switch Hold on).\n\nTo take Rockbox out again: "Restore a backup..." '
+                                            'with the backup file made just now.  To keep only Rockbox later '
+                                            '(exFAT, no 4 GB limit): "Convert a connected iPod".')
                     else:
                         messagebox.showinfo(TITLE, 'Done.  Eject the iPod, unplug it, and hold MENU+SELECT to '
                                             'restart it.')
@@ -3634,7 +4279,7 @@ def gui():
     def ipsw_model():
         """'5.5g' / '5g' from the chosen iPod (or the model box); None = ask"""
         i = disk_box.current()
-        if mode.get() in ('ipod', 'move') and 0 <= i < len(st['items']):
+        if mode.get() in ('ipod', 'move', 'try') and 0 <= i < len(st['items']):
             u = getattr(st['items'][i][1], 'unit', None)
             if u in (512, 2048):
                 return '5.5g' if u == 2048 else '5g'
@@ -3679,6 +4324,7 @@ def gui():
             if not (0 <= j < len(st.get('to_items', []))):
                 messagebox.showwarning(TITLE, 'Choose the new card / drive (To:).'); return
             m, dt = st['to_items'][j]
+            it_kinds = itunes_choice()
             unit = MODELS['5g' if model_var.get().startswith('iPod 5G') else '5.5g']
             zp = zip_var.get() if upd_var.get() else None
             if zp and not os.path.isfile(zp):
@@ -3697,7 +4343,8 @@ def gui():
                 s_ = Disk(n, writable=False); d_ = Disk(m)
                 try:
                     migrate(s_, d_, unit=unit, rockbox_zip=zp, bootloader=bl, label=label_var.get() or None,
-                            cluster=cl, log=log, progress=prog, layout=layout_choice(), ipsw=ip_)
+                            cluster=cl, log=log, progress=prog, layout=layout_choice(), ipsw=ip_,
+                            itunes=it_kinds)
                 finally:
                     s_.close(); d_.close()
             return run(job)
@@ -3731,7 +4378,35 @@ def gui():
                 finally:
                     d.close()
             return run(job)
+        if mode.get() == 'try':                       # 1.19
+            try:
+                k_ = apple_os_check(it)
+            except Exception:
+                k_ = '?'
+            if k_ == 'rockbox' or it.data_fs != 'FAT32':
+                messagebox.showwarning(TITLE, info['text']); return
+            if not ip_:
+                a_ = messagebox.askyesnocancel(TITLE, 'No iPod firmware (.ipsw) chosen: Rockbox would have no video '
+                                               'files (VideoCore) and could not play video.\n\nYes: download Apple\'s '
+                                               'firmware package for this model now (about 6.5 MB, checked against '
+                                               'its known checksum), then continue\nNo: continue without\nCancel: stop')
+                if a_ is None:
+                    return
+                if a_:
+                    return do_download(then=do_go)
+            if not messagebox.askyesno(TITLE, '%s\n\nRockbox is added next to Apple\'s software.  Nothing is '
+                                       'erased; a backup of the firmware partition is saved first.\n\nContinue?'
+                                       % it.describe()):
+                return
+            def job():
+                d = Disk(n)
+                try:
+                    try_install(d, zip_var.get(), boot_var.get(), bk_var.get(), ipsw=ip_, log=log, progress=prog)
+                finally:
+                    d.close()
+            return run(job)
         keep_dir = None
+        it_kinds = itunes_choice()                    # 1.19
         if keep_var.get():
             d = Disk(n, writable=False)
             try:
@@ -3749,13 +4424,25 @@ def gui():
                     keep_dir = filedialog.askdirectory(title='Your saved .rockbox folder')
                     if not keep_dir:
                         return
-        if not confirm(it.describe() + '\n(music, videos, playlists ...) and removes the Apple OS'):
+        if not confirm(it.describe() + '\n(music, videos, playlists ...) and removes the Apple OS' +
+                       ('\n\nThe iTunes %s copied to this PC first and put back with real names.'
+                        % ('videos and music are' if it_kinds and 'music' in it_kinds else 'videos are')
+                        if it_kinds else '')):
             return
         def job():
             d = Disk(n)
+            stage = os.path.join(data_dir('itunes_keep'), time.strftime('%Y%m%d_%H%M%S')) if it_kinds else None
             try:
                 setup(d, zip_var.get(), boot_var.get(), bk_var.get(), keep=keep_var.get(), keep_dir=keep_dir,
-                      label=label, cluster=cl, log=log, progress=prog, layout=layout_choice(), ipsw=ip_)
+                      label=label, cluster=cl, log=log, progress=prog, layout=layout_choice(), ipsw=ip_,
+                      itunes=it_kinds, itunes_dir=stage)
+                if stage and os.path.isdir(stage):    # everything was read back from the iPod: the PC copy can go
+                    shutil.rmtree(stage, ignore_errors=True)
+                    log('the temporary copy of the iTunes files on this PC was removed')
+            except Exception:
+                if stage and os.path.isdir(stage):
+                    log('the iTunes files stay on this PC in %s' % stage)
+                raise
             finally:
                 d.close()
         run(job)
@@ -4030,6 +4717,14 @@ def main2():
     if '--clock-sync' in a:
         sys.exit('--clock-sync is gone: bcm overlay v85 and later use Rockbox\'s own USB code, which does not set the '
                  'clock from the computer.  Set it on the iPod: Settings > General Settings > Time & Date.')
+    if '--sort-itunes' in a:                         # 1.19
+        root = opt('--sort-itunes')
+        try:
+            organize_itunes(root, opt('--to') or root, itunes_kinds('all' if '--music' in a else 'videos'),
+                            move='--move' in a)
+        except SetupError as ex:
+            sys.exit('ERROR: %s' % ex)
+        return
     if '--migrate' in a:
         if '--yes' not in a:
             sys.exit('add --yes to really erase the new drive')
@@ -4042,7 +4737,8 @@ def main2():
             model = opt('--model')
             migrate(src, dst, unit=MODELS[model.lower()] if model else None, rockbox_zip=opt('--rockbox-zip'),
                     bootloader=opt('--bootloader'), label=opt('--label'), cluster=cluster_arg(opt('--cluster-kb', 'auto')),
-                    layout=opt('--layout', 'auto'), ipsw=opt('--ipsw'))
+                    layout=opt('--layout', 'auto'), ipsw=opt('--ipsw'),
+                    itunes=itunes_kinds(opt('--itunes')) if '--itunes' in a else None)
         except SetupError as ex:
             sys.exit('ERROR: %s' % ex)
         finally:
@@ -4064,6 +4760,13 @@ def main2():
             return
         if '--info' in a:
             print(Ipod(disk).describe()); return
+        if '--try' in a:                             # 1.19
+            if '--yes' not in a:
+                sys.exit('add --yes to really write (nothing is erased)')
+            try_install(disk, opt('--rockbox-zip'), opt('--bootloader'),
+                        opt('--backup', 'ipod_backup_%s.bin' % time.strftime('%Y%m%d_%H%M%S')),
+                        root=opt('--root'), ipsw=opt('--ipsw'))
+            return
         if '--new' in a:
             if '--yes' not in a:
                 sys.exit('add --yes to really erase the whole disk')
@@ -4081,7 +4784,8 @@ def main2():
               keep='--no-keep' not in a, keep_dir=opt('--keep-dir'), label=opt('--label', 'IPOD'),
               cluster=cluster_arg(opt('--cluster-kb', 'auto')),
               progress=(lambda f: None), layout=opt('--layout', 'ipod' if '--ipod-only' in a else 'auto'),
-              ipsw=opt('--ipsw'))
+              ipsw=opt('--ipsw'), itunes=itunes_kinds(opt('--itunes')) if '--itunes' in a else None,
+              itunes_dir=data_dir('itunes_keep') if '--itunes' in a else None)
     except SetupError as ex:
         sys.exit('ERROR: %s' % ex)
     finally:

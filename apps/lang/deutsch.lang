@@ -17180,3 +17180,2094 @@
     touchscreen: "Wischgesten Kurzbefehle"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_VIDEO_OUT
+  desc: in settings menu: video player output to a TV
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Video Out"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Videoausgang"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Videoausgang"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TV_SIGNAL
+  desc: video out: TV standard
+  user: core
+  <source>
+    *: none
+    ipodvideo: "TV Signal"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "TV-Signal"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "TV-Signal"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TV_NTSC
+  desc: video out: TV standard
+  user: core
+  <source>
+    *: none
+    ipodvideo: "NTSC"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "NTSC"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "NTSC"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TV_PAL
+  desc: video out: TV standard
+  user: core
+  <source>
+    *: none
+    ipodvideo: "PAL"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "PAL"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "PAL"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TV_PICTURE
+  desc: video out: how the video fills the TV
+  user: core
+  <source>
+    *: none
+    ipodvideo: "TV Picture"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "TV-Bild"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "TV-Bild"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TV_LETTERBOX
+  desc: video out: keep the aspect ratio
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Letterbox"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Letterbox"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Letterbox"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TV_FILL
+  desc: video out: stretch to the whole TV
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Fill Screen"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Bild füllen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Bild füllen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TV_ON
+  desc: video out ask menu
+  user: core
+  <source>
+    *: none
+    ipodvideo: "TV On"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "TV ein"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "TV ein"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TV_OFF
+  desc: video out ask menu
+  user: core
+  <source>
+    *: none
+    ipodvideo: "TV Off"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "TV aus"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "TV aus"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TV_WIDESCREEN
+  desc: video out: the TV is 16:9
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Widescreen TV"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Breitbild-TV"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Breitbild-TV"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_SSD_POWEROFF
+  desc: disk menu: how long an SSD (iFlash) stays powered in standby; Off = always
+  user: core
+  <source>
+    *: none
+    ipodvideo: "SSD Power-Off Delay"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "SSD-Abschaltverzögerung"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "SSD-Abschaltverzögerung"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BATTERY_READING
+  desc: battery menu: how the battery percentage is shown
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Battery Reading"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Akkuanzeige"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Akkuanzeige"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BATTERY_SMOOTH
+  desc: battery display: steady, load-compensated
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Smooth (like stock)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Ruhig (wie original)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Ruhig (wie original)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BATTERY_EXACT
+  desc: battery display: Rockbox voltage reading
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Exact (Rockbox)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Genau (Rockbox)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Genau (Rockbox)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_ACCESSORY_ID
+  desc: in system settings: which iPod model the dock accessories are told this is
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Accessory Identity"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Zubehör-Kennung"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Zubehör-Kennung"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_ACCESSORY_ID_VIDEO
+  desc: accessory identity: the real 5.5G, like the Apple firmware
+  user: core
+  <source>
+    *: none
+    ipodvideo: "iPod video (Apple)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "iPod video (Apple)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "iPod video (Apple)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_ACCESSORY_ID_CLASSIC
+  desc: accessory identity: Rockbox default
+  user: core
+  <source>
+    *: none
+    ipodvideo: "iPod classic (Rockbox)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "iPod classic (Rockbox)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "iPod classic (Rockbox)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_SUBTITLES
+  desc: video player: subtitles on/off, its menu, the notice when switching
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Subtitles"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Untertitel"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Untertitel"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_SUBTITLE_SIZE
+  desc: subtitles: text size
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Subtitle Size"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Untertitelgröße"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Untertitelgröße"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_SUBTITLE_SMALL
+  desc: subtitle size
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Small"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Klein"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Klein"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_SUBTITLE_MEDIUM
+  desc: subtitle size
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Medium"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Mittel"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Mittel"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_SUBTITLE_LARGE
+  desc: subtitle size
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Large"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Groß"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Groß"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_SUBTITLE_STYLE
+  desc: subtitles: outlined text or a dark box
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Subtitle Style"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Untertitelstil"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Untertitelstil"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_SUBTITLE_OUTLINE
+  desc: subtitle style
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Outline"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Umriss"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Umriss"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_SUBTITLE_BOX
+  desc: subtitle style
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Box"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Kasten"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Kasten"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_VIDEO_OUT_AUTO
+  desc: Video Out: TV on a dock that wants it
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Auto (Dock)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Automatisch (Dock)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Automatisch (Dock)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_VIDEO_SETTINGS
+  desc: the Video menu in General Settings
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Video"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Video"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Video"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_VIDEO_BUFFERING
+  desc: video read-ahead mode
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Video Buffering"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Video-Puffer"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Video-Puffer"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BUFFER_LOW_POWER
+  desc: video buffering
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Low-Power"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Stromsparend"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Stromsparend"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BUFFER_BALANCED
+  desc: video buffering
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Balanced"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Ausgewogen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Ausgewogen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BUFFER_PERFORMANCE
+  desc: video buffering
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Performance"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Leistung"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Leistung"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TVS_AUTOPLAY
+  desc: TV shows: play the next episode
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Autoplay Next Episode"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Nächste Folge abspielen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Nächste Folge abspielen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TVS_UP_NEXT
+  desc: TV shows: countdown title
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Up Next"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Als Nächstes"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Als Nächstes"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TVS_PLAYING_IN
+  desc: TV shows: countdown, %d = seconds
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Playing in %d s"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Startet in %d s"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Startet in s"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TVS_HINT
+  desc: TV shows: countdown buttons
+  user: core
+  <source>
+    *: none
+    ipodvideo: "SELECT: now   MENU: stop"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "SELECT: jetzt   MENU: Stopp"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "SELECT jetzt MENU Stopp"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TVS_STOP_AFTER
+  desc: TV shows: notice
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Stop after this episode"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Nach dieser Folge stoppen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Nach dieser Folge stoppen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TVS_PLAY_NEXT
+  desc: TV shows: notice
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Next episode will play"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Nächste Folge wird abgespielt"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Nächste Folge wird abgespielt"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_DOCK_NOTICES
+  desc: notices for docks and power
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Dock Notifications"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Dock-Hinweise"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Dock-Hinweise"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_DOCK_CONNECTED
+  desc: notice
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Dock connected"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Dock verbunden"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Dock verbunden"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_DOCK_DISCONNECTED
+  desc: notice
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Dock disconnected"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Dock getrennt"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Dock getrennt"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_POWER_ONLY
+  desc: notice: USB power, no computer
+  user: core
+  <source>
+    *: none
+    ipodvideo: "USB power: charging"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "USB-Strom: lädt"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "USB-Strom lädt"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIREWIRE_POWER
+  desc: notice: FireWire / dock power
+  user: core
+  <source>
+    *: none
+    ipodvideo: "FireWire power: charging"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "FireWire-Strom: lädt"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "FireWire-Strom lädt"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_CLOCK_FROM_PC
+  desc: Time & Date: set the clock from the computer over USB
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Set Clock From Computer"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Uhr vom Computer stellen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Uhr vom Computer stellen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TVS_COUNTDOWN
+  desc: TV shows: seconds before the next episode
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Next Episode Countdown"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Countdown nächste Folge"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Countdown nächste Folge"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TVS_PLAY_NEXT_Q
+  desc: TV shows: the question on the Up Next screen
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Play the next episode?"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Nächste Folge abspielen?"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Nächste Folge abspielen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TVS_STOPPING_IN
+  desc: TV shows: countdown when No is chosen, %d = seconds
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Stopping in %d s"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Stoppt in %d s"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Stoppt in s"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_DOCK_PROFILE
+  desc: sound settings of their own while docked
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Dock Line-Out Profile"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Line-Out-Profil für Dock"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Line-Out-Profil für Dock"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_CONNECTION
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "USB Connection"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "USB-Verbindung"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "USB-Verbindung"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_CONN_MS
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Mass Storage"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Massenspeicher"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Massenspeicher"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_CONN_MS_DAC
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Mass Storage + USB DAC"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Massenspeicher + USB-DAC"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Massenspeicher + USB-DAC"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_CONN_DAC
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "USB DAC (charging)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "USB-DAC (lädt)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "USB-DAC (lädt)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_CONN_DAC_NOCHARGE
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "USB DAC (no charging)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "USB-DAC (ohne Laden)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "USB-DAC (ohne Laden)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_CONN_CAR
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Car / Accessory (iPod mode)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Auto / Zubehör (iPod-Modus)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Auto / Zubehör (iPod-Modus)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_CONN_CHARGE
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Charge Only"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Nur laden"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Nur laden"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_CONN_MANUAL
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Manual (items below)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Manuell (Optionen unten)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Manuell (Optionen unten)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_IDENT
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Car Mode Identity"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Kennung im Automodus"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Kennung im Automodus"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_IDENT_ROCKBOX
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Rockbox"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Rockbox"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Rockbox"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_IDENT_IPOD
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "iPod"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "iPod"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "iPod"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_IDENT_IPHONE
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "iPhone"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "iPhone"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "iPhone"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_RECONNECT
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Reconnect the cable to switch"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Kabel neu anschließen zum Wechseln"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Kabel neu anschließen zum Wechseln"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_MENU
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Click Speaker"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Klick-Lautsprecher"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Klick-Lautsprecher"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_SPEAKER
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Speaker for Music & Video"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Lautsprecher für Musik & Video"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Lautsprecher für Musik & Video"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_NO_HEADPHONES
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "When No Headphones"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Ohne Kopfhörer"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Ohne Kopfhörer"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_METHOD
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Method"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Methode"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Methode"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_PWM_DAC
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "PWM DAC (cleaner)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "PWM-DAC (sauberer)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "PWM-DAC (sauberer)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_RESONANT
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Resonant (louder)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Resonant (lauter)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Resonant (lauter)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_CARRIER
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Carrier Period"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Trägerperiode"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Trägerperiode"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_BOOST
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Boost"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Verstärkung"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Verstärkung"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_BOOT
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Start-up Sound"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Startton"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Startton"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_CHIME
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Chime"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Klang"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Klang"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_VOICE
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Rockbox Plus voice"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Rockbox-Plus-Stimme"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Rockbox-Plus-Stimme"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_CHIME_VOICE
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Chime + voice"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Klang + Stimme"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Klang + Stimme"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_SHUTDOWN
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Shutdown Sound"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Ausschaltton"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Ausschaltton"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_TEST
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Test Start-up Sound"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Startton testen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Startton testen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_X1
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "x1"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "x1"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "x1"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_X2
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "x2"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "x2"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "x2"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_X4
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "x4"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "x4"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "x4"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_X8
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "x8"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "x8"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "x8"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_DAC_STATUS
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "USB DAC Status"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "USB-DAC-Status"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "USB-DAC-Status"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_VIDEO_ON_TV_NOTICE
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Video Out is On: playing on the TV. Hold MENU for the iPod screen"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Videoausgang an: Wiedergabe auf dem TV. MENU halten für den iPod-Bildschirm"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Videoausgang an Wiedergabe auf dem TV. MENU halten für den iPod-Bildschirm"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_QUALITY
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Quality"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Qualität"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Qualität"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_Q_NORMAL
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Normal (11 kHz)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Normal (11 kHz)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Normal (11 kHz)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_Q_HIGH
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "High (22 kHz)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Hoch (22 kHz)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Hoch (22 kHz)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_LOUDNESS
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Automatic Loudness"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Automatische Lautheit"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Automatische Lautheit"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_TEST_MUSIC
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Test Music"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Musik testen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Musik testen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_MAX
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Maximum Loudness"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Maximale Lautheit"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Maximale Lautheit"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_MODE
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Sound Mode"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Klangmodus"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Klangmodus"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_MODE_CUSTOM
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Custom (items below)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Eigene (Optionen unten)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Eigene (Optionen unten)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_BEST
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Highest Quality"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Höchste Qualität"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Höchste Qualität"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_DAC_SPEED
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "USB DAC Speed"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "USB-DAC-Geschwindigkeit"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "USB-DAC-Geschwindigkeit"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_DAC_SPEED_HS
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "High Speed (480 Mbit/s)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "High Speed (480 Mbit/s)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "High Speed (480 Mbit/s)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_DAC_SPEED_FS
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Full Speed (12 Mbit/s)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Full Speed (12 Mbit/s)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Full Speed (12 Mbit/s)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_SD
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Sigma-delta (loudest sound)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Sigma-Delta (am lautesten)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Sigma-Delta (am lautesten)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_Q_VHIGH
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Very High (45 kHz)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Sehr hoch (45 kHz)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Sehr hoch (45 kHz)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_CLARITY
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Clarity (voice boost)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Klarheit (Sprache betonen)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Klarheit (Sprache betonen)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_STRONG
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Strong"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Stark"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Stark"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_WRITE_SPEED
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "USB Write Speed"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "USB-Schreibgeschwindigkeit"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "USB-Schreibgeschwindigkeit"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_WRITE_FAST
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Fast (64 KB writes)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Schnell (64-KB-Schreibvorgänge)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Schnell (64-KB-Schreibvorgänge)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_WRITE_STOCK
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Stock (24 KB)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Standard (24 KB)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Standard (24 KB)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_CHARGED
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Charging Complete Alert"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Hinweis „Akku voll“"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Hinweis „Akku voll“"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_TEST_CHARGED
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Test Charging Chime"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Ladeklang testen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Ladeklang testen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_CHARGING_COMPLETE
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Charging complete"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Aufladen abgeschlossen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Aufladen abgeschlossen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_PIEZO_PREPARING
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Preparing click speaker sound..."
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Lautsprecherklang wird vorbereitet..."
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Lautsprecherklang wird vorbereitet..."
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BCM_DEBUG_LOG
+  desc: bcm overlay v77
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Debug Log (bcm_host_log.txt)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Debug-Protokoll (bcm_host_log.txt)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Debug-Protokoll (bcm_host_log.txt)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BATTERY_BALANCED
+  desc: bcm overlay v92: battery display: Rockbox reading with spike filtering and load compensation
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Balanced (Rockbox + smoothing)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Ausgewogen (Rockbox + Glättung)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Ausgewogen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BUFFER_ADAPTIVE
+  desc: bcm overlay v96
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Adaptive"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Adaptiv"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Adaptiv"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_VIDEO_RESUME
+  desc: bcm overlay v96
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Resume Videos"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Videos fortsetzen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Videos fortsetzen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_VIDEO_RESUME_ASK
+  desc: bcm overlay v96
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Ask"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Fragen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Fragen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_VIDEO_RESUME_Q
+  desc: bcm overlay v96
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Resume from"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Fortsetzen ab"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Fortsetzen ab"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_KEEP_VC
+  desc: bcm overlay v99
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Keep VideoCore Ready"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "VideoCore bereithalten"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "VideoCore bereithalten"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_KEEP_VC_FOLDER
+  desc: bcm overlay v99
+  user: core
+  <source>
+    *: none
+    ipodvideo: "In Video Folders"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "In Videoordnern"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "In Videoordnern"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TIMESYNC_SET
+  desc: bcm overlay v105: clock sync splash
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Clock set from %s"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Uhr gestellt von %s"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Uhr gestellt von"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TIMESYNC_NOT_PAIRED
+  desc: bcm overlay v105: clock sync splash
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Clock not set: %s is not this iPod's computer"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Uhr nicht gestellt: %s ist nicht der Computer dieses iPods"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Uhr nicht gestellt ist nicht der Computer dieses iPods"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_READAHEAD
+  desc: bcm overlay v107: USB read-ahead setting
+  user: core
+  <source>
+    *: none
+    ipodvideo: "USB Read-Ahead"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "USB-Vorauslesen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "USB-Vorauslesen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BATTERY_LEARN
+  desc: bcm overlay v138: Settings > General > Battery: run that learns the battery curve
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Learn Battery"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Akku anlernen"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Akku anlernen"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_START_VOLUME
+  desc: bcm overlay v138: Settings > Sound: volume set at the start of playback
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Start Volume"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Startlautstärke"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Startlautstärke"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_START_VOLUME_PLAY
+  desc: bcm overlay v138: Start Volume: 50 % each time playback starts
+  user: core
+  <source>
+    *: none
+    ipodvideo: "50 % When Playback Starts"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "50 % beim Wiedergabestart"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "50 % beim Wiedergabestart"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_START_VOLUME_TRACK
+  desc: bcm overlay v138: Start Volume: 50 % at every track
+  user: core
+  <source>
+    *: none
+    ipodvideo: "50 % Every Track"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "50 % bei jedem Titel"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "50 % bei jedem Titel"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_DOCK_LINE_OUT
+  desc: bcm overlay v142: Settings > Sound: dock line-out mode
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Dock Line Out"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Dock-Line-Out"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Dock-Line-Out"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_LINE_OUT_BLUETOOTH
+  desc: bcm overlay v142: Dock Line Out: full level at every volume (Bluetooth transmitters)
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Bluetooth (Full Level)"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Bluetooth (voller Pegel)"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Bluetooth (voller Pegel)"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_LINE_OUT_GAIN
+  desc: bcm overlay v142: Settings > Sound: dock line-out amplifier gain
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Line Out Gain"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Line-Out-Verstärkung"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Line-Out-Verstärkung"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_SSD_OPTIMIZE
+  desc: bcm overlay v143: Disk: optimizations for solid-state storage (iFlash)
+  user: core
+  <source>
+    *: none
+    ipodvideo: "Optimize Solid State"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Für Flash-Speicher optimieren"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Für Flash-Speicher optimieren"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_TV_BROWSER
+  desc: bcm overlay v143: Video Out: the video folders browsed on the TV
+  user: core
+  <source>
+    *: none
+    ipodvideo: "TV File Browser"
+  </source>
+  <dest>
+    *: none
+    ipodvideo: "Dateibrowser auf dem TV"
+  </dest>
+  <voice>
+    *: none
+    ipodvideo: "Dateibrowser auf dem TV"
+  </voice>
+</phrase>

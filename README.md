@@ -26,6 +26,9 @@ TV output.  This fork talks to that chip the way Apple's firmware does, so Rockb
 * send video to a **TV** (composite, PAL or NTSC);
 * run on **exFAT** drives of any size (FAT32 still works), with a Windows tool that formats and sets up the iPod in
   one step;
+* keep your **iTunes library**: videos (and music) get their real names in normal folders, or try Rockbox **next to
+  Apple's software** without erasing anything;
+* its own menus in **English, Spanish, German, French and Japanese**;
 * plus many smaller things: a steadier battery reading, faster start-up, a TV screensaver, a display rescue, docks
   and remotes controlling video, and more: see the [full feature list](GUIDE.md#features-what-stock-rockbox-doesnt-do).
 
@@ -56,7 +59,12 @@ subtitles, the battery learner, updating and fixing problems.
    * Windows 7 / 8 / 8.1: `iPod-exFAT-Setup-win32.exe`
    * Linux (Python 3.8+ with Tkinter, run with `sudo`): `ipod_exfat_setup.py`
    * Mac is not supported.
-2. **Back up your music.  Formatting erases the iPod.**
+2. Choose how:
+   * **Try it first** -- Rockbox is added next to Apple's software on an iTunes-formatted (Windows) iPod.  Nothing is
+     erased; hold MENU while it starts for Apple's software, and "Restore a backup..." takes Rockbox out again.
+   * **Convert** -- Rockbox only, on exFAT.  This erases the iPod, but the tool keeps your iTunes videos (and, if you
+     choose, music) and puts them back with their real names: `Videos/TV Shows/<show>/Season 1/S01E02 <title>.m4v`,
+     `Videos/Movies/...`.  Anything else: back it up first.
 3. Connect the iPod and run iPod exFAT Setup.  (If the computer does not see it: disk mode -- hold MENU + SELECT
    until it restarts, then at once SELECT + PLAY until "Disk Mode" shows.)
 4. Choose the iPod, press *Download* next to "iPod firmware (.ipsw)" (or pick an .ipsw you already have), and start.
